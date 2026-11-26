@@ -1,0 +1,438 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A1B2C3D4E5F6000000000B01 /* NTSRadioPlayerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000070 /* NTSRadioPlayerApp.swift */; };
+		A1B2C3D4E5F6000000000B02 /* PillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000071 /* PillView.swift */; };
+		A1B2C3D4E5F6000000000B03 /* RadioPlayerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000072 /* RadioPlayerService.swift */; };
+		A1B2C3D4E5F6000000000B04 /* AVPlayerEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000073 /* AVPlayerEngine.swift */; };
+		A1B2C3D4E5F6000000000B05 /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000090 /* AppConstants.swift */; };
+		A1B2C3D4E5F6000000000B06 /* Station.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000091 /* Station.swift */; };
+		A1B2C3D4E5F6000000000B07 /* PlayerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000092 /* PlayerState.swift */; };
+		A1B2C3D4E5F6000000000B08 /* PlayerStateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000093 /* PlayerStateStore.swift */; };
+		A1B2C3D4E5F6000000000B09 /* NTSLiveMetadataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000009A /* NTSLiveMetadataService.swift */; };
+		A1B2C3D4E5F6000000000B0A /* MediaControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000075 /* MediaControls.swift */; };
+		A1B2C3D4E5F6000000000B0B /* PillPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000076 /* PillPanel.swift */; };
+		A1B2C3D4E5F6000000000B0C /* PillLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000077 /* PillLayout.swift */; };
+		A1B2C3D4E5F6000000000B0D /* LevelMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000078 /* LevelMeter.swift */; };
+		A1B2C3D4E5F6000000000B41 /* StationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000000A0 /* StationTests.swift */; };
+		A1B2C3D4E5F6000000000B42 /* RadioPlayerServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000000A1 /* RadioPlayerServiceTests.swift */; };
+		A1B2C3D4E5F6000000000B44 /* TestDoubles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000000A3 /* TestDoubles.swift */; };
+		A1B2C3D4E5F6000000000B45 /* PillLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000000A4 /* PillLayoutTests.swift */; };
+		A1B2C3D4E5F6000000000B70 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000000B0 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A1B2C3D4E5F6000000000043 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1B2C3D4E5F6000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1B2C3D4E5F6000000000010;
+			remoteInfo = NTSRadioPlayer;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A1B2C3D4E5F6000000000050 /* NTSRadioPlayer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NTSRadioPlayer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D4E5F6000000000052 /* NTSRadioPlayerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NTSRadioPlayerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D4E5F6000000000070 /* NTSRadioPlayerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NTSRadioPlayerApp.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000071 /* PillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000072 /* RadioPlayerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioPlayerService.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000073 /* AVPlayerEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AVPlayerEngine.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000074 /* NTSRadioPlayer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NTSRadioPlayer.entitlements; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000075 /* MediaControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaControls.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000076 /* PillPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillPanel.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000077 /* PillLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillLayout.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000078 /* LevelMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelMeter.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000090 /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConstants.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000091 /* Station.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Station.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000092 /* PlayerState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerState.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000093 /* PlayerStateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerStateStore.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000009A /* NTSLiveMetadataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NTSLiveMetadataService.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60000000000A0 /* StationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60000000000A1 /* RadioPlayerServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioPlayerServiceTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60000000000A3 /* TestDoubles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDoubles.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60000000000A4 /* PillLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillLayoutTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60000000000B0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A1B2C3D4E5F6000000000031 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3D4E5F6000000000038 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A1B2C3D4E5F6000000000002 = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F6000000000060 /* NTSRadioPlayer */,
+				A1B2C3D4E5F6000000000063 /* NTSRadioPlayerTests */,
+				A1B2C3D4E5F60000000000B0 /* Assets.xcassets */,
+				A1B2C3D4E5F6000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F6000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F6000000000050 /* NTSRadioPlayer.app */,
+				A1B2C3D4E5F6000000000052 /* NTSRadioPlayerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F6000000000060 /* NTSRadioPlayer */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F6000000000070 /* NTSRadioPlayerApp.swift */,
+				A1B2C3D4E5F6000000000076 /* PillPanel.swift */,
+				A1B2C3D4E5F6000000000077 /* PillLayout.swift */,
+				A1B2C3D4E5F6000000000071 /* PillView.swift */,
+				A1B2C3D4E5F6000000000078 /* LevelMeter.swift */,
+				A1B2C3D4E5F6000000000072 /* RadioPlayerService.swift */,
+				A1B2C3D4E5F6000000000073 /* AVPlayerEngine.swift */,
+				A1B2C3D4E5F6000000000075 /* MediaControls.swift */,
+				A1B2C3D4E5F600000000009A /* NTSLiveMetadataService.swift */,
+				A1B2C3D4E5F6000000000091 /* Station.swift */,
+				A1B2C3D4E5F6000000000092 /* PlayerState.swift */,
+				A1B2C3D4E5F6000000000093 /* PlayerStateStore.swift */,
+				A1B2C3D4E5F6000000000090 /* AppConstants.swift */,
+				A1B2C3D4E5F6000000000074 /* NTSRadioPlayer.entitlements */,
+			);
+			path = NTSRadioPlayer;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F6000000000063 /* NTSRadioPlayerTests */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F60000000000A0 /* StationTests.swift */,
+				A1B2C3D4E5F60000000000A1 /* RadioPlayerServiceTests.swift */,
+				A1B2C3D4E5F60000000000A4 /* PillLayoutTests.swift */,
+				A1B2C3D4E5F60000000000A3 /* TestDoubles.swift */,
+			);
+			path = NTSRadioPlayerTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A1B2C3D4E5F6000000000010 /* NTSRadioPlayer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B2C3D4E5F6000000000020 /* Build configuration list for PBXNativeTarget "NTSRadioPlayer" */;
+			buildPhases = (
+				A1B2C3D4E5F6000000000030 /* Sources */,
+				A1B2C3D4E5F6000000000031 /* Frameworks */,
+				A1B2C3D4E5F6000000000032 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NTSRadioPlayer;
+			productName = NTSRadioPlayer;
+			productReference = A1B2C3D4E5F6000000000050 /* NTSRadioPlayer.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A1B2C3D4E5F6000000000012 /* NTSRadioPlayerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B2C3D4E5F6000000000026 /* Build configuration list for PBXNativeTarget "NTSRadioPlayerTests" */;
+			buildPhases = (
+				A1B2C3D4E5F6000000000037 /* Sources */,
+				A1B2C3D4E5F6000000000038 /* Frameworks */,
+				A1B2C3D4E5F6000000000039 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1B2C3D4E5F6000000000041 /* PBXTargetDependency */,
+			);
+			name = NTSRadioPlayerTests;
+			productName = NTSRadioPlayerTests;
+			productReference = A1B2C3D4E5F6000000000052 /* NTSRadioPlayerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1B2C3D4E5F6000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A1B2C3D4E5F6000000000010 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					A1B2C3D4E5F6000000000012 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = A1B2C3D4E5F6000000000010;
+					};
+				};
+			};
+			buildConfigurationList = A1B2C3D4E5F6000000000004 /* Build configuration list for PBXProject "NTSRadioPlayer" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A1B2C3D4E5F6000000000002;
+			productRefGroup = A1B2C3D4E5F6000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1B2C3D4E5F6000000000010 /* NTSRadioPlayer */,
+				A1B2C3D4E5F6000000000012 /* NTSRadioPlayerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A1B2C3D4E5F6000000000032 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D4E5F6000000000B70 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3D4E5F6000000000039 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A1B2C3D4E5F6000000000030 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D4E5F6000000000B01 /* NTSRadioPlayerApp.swift in Sources */,
+				A1B2C3D4E5F6000000000B0B /* PillPanel.swift in Sources */,
+				A1B2C3D4E5F6000000000B0C /* PillLayout.swift in Sources */,
+				A1B2C3D4E5F6000000000B02 /* PillView.swift in Sources */,
+				A1B2C3D4E5F6000000000B0D /* LevelMeter.swift in Sources */,
+				A1B2C3D4E5F6000000000B03 /* RadioPlayerService.swift in Sources */,
+				A1B2C3D4E5F6000000000B04 /* AVPlayerEngine.swift in Sources */,
+				A1B2C3D4E5F6000000000B0A /* MediaControls.swift in Sources */,
+				A1B2C3D4E5F6000000000B09 /* NTSLiveMetadataService.swift in Sources */,
+				A1B2C3D4E5F6000000000B06 /* Station.swift in Sources */,
+				A1B2C3D4E5F6000000000B07 /* PlayerState.swift in Sources */,
+				A1B2C3D4E5F6000000000B08 /* PlayerStateStore.swift in Sources */,
+				A1B2C3D4E5F6000000000B05 /* AppConstants.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3D4E5F6000000000037 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D4E5F6000000000B41 /* StationTests.swift in Sources */,
+				A1B2C3D4E5F6000000000B42 /* RadioPlayerServiceTests.swift in Sources */,
+				A1B2C3D4E5F6000000000B45 /* PillLayoutTests.swift in Sources */,
+				A1B2C3D4E5F6000000000B44 /* TestDoubles.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A1B2C3D4E5F6000000000041 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1B2C3D4E5F6000000000010 /* NTSRadioPlayer */;
+			targetProxy = A1B2C3D4E5F6000000000043 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A1B2C3D4E5F6000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A1B2C3D4E5F6000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A1B2C3D4E5F6000000000021 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
+				CODE_SIGN_ENTITLEMENTS = NTSRadioPlayer/NTSRadioPlayer.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "NTS Radio Player";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fede.NTSRadioPlayer;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A1B2C3D4E5F6000000000022 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
+				CODE_SIGN_ENTITLEMENTS = NTSRadioPlayer/NTSRadioPlayer.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "NTS Radio Player";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fede.NTSRadioPlayer;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A1B2C3D4E5F6000000000027 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fede.NTSRadioPlayerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NTSRadioPlayer.app/Contents/MacOS/NTSRadioPlayer";
+			};
+			name = Debug;
+		};
+		A1B2C3D4E5F6000000000028 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fede.NTSRadioPlayerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NTSRadioPlayer.app/Contents/MacOS/NTSRadioPlayer";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1B2C3D4E5F6000000000004 /* Build configuration list for PBXProject "NTSRadioPlayer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3D4E5F6000000000005 /* Debug */,
+				A1B2C3D4E5F6000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1B2C3D4E5F6000000000020 /* Build configuration list for PBXNativeTarget "NTSRadioPlayer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3D4E5F6000000000021 /* Debug */,
+				A1B2C3D4E5F6000000000022 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1B2C3D4E5F6000000000026 /* Build configuration list for PBXNativeTarget "NTSRadioPlayerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3D4E5F6000000000027 /* Debug */,
+				A1B2C3D4E5F6000000000028 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A1B2C3D4E5F6000000000001 /* Project object */;
+}
