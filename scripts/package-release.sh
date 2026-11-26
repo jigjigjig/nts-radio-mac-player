@@ -23,6 +23,11 @@ if [[ ! -x "$XB" ]]; then
   exit 1
 fi
 
+if ! command -v uvx >/dev/null 2>&1; then
+  echo "error: uvx is needed to lay out the disk image (brew install uv)" >&2
+  exit 1
+fi
+
 PUBLISH=0
 VERSION=""
 for arg in "$@"; do
@@ -97,34 +102,30 @@ codesign -d --entitlements :- "$APP_DST" 2>/dev/null | plutil -convert xml1 -o "
 codesign --force --sign - --entitlements "$HOST_ENTS" --timestamp=none "$APP_DST"
 codesign --verify --deep "$APP_DST"
 
-# The disk image opens to the app next to an Applications shortcut, so
-# installing is one drag.
-ln -s /Applications "$STAGE/Applications"
+# The disk image opens to the app, an arrow and an Applications shortcut,
+# so installing is one drag. The window art lives in Assets/dmg; redraw it
+# with: swift scripts/dmg/render-background.swift Assets/dmg
 
-cat > "$STAGE/If macOS blocks it.txt" <<'EOF'
-NTS Radio Player isn't notarized by Apple, so the first time you open it
-macOS says it can't verify the app. That's expected. To allow it, once:
-
-1. Click Done on that message.
-2. Open System Settings > Privacy & Security.
-3. Scroll down to "NTS Radio Player was blocked" and click Open Anyway.
-4. Confirm with your password or Touch ID, then click Open Anyway again.
-
-Open Anyway only shows for about an hour after you try to open the app.
-If it isn't there, open the app again, then go back to Privacy & Security.
-
-It worked when a small black pill appears at the top centre of your screen.
-There's no Dock icon or window: hover the pill to play, right-click it to quit.
-EOF
+# A light volume icon: the full AppIcon.icns would add ~3 MB to the download.
+VOLUME_ICONSET="$DIST/VolumeIcon.iconset"
+rm -rf "$VOLUME_ICONSET"
+mkdir -p "$VOLUME_ICONSET"
+for n in 16 32 128 256; do
+  cp "Assets.xcassets/AppIcon.appiconset/icon_${n}.png" "$VOLUME_ICONSET/icon_${n}x${n}.png"
+  cp "Assets.xcassets/AppIcon.appiconset/icon_${n}_2x.png" "$VOLUME_ICONSET/icon_${n}x${n}@2x.png"
+done
+iconutil -c icns "$VOLUME_ICONSET" -o "$DIST/VolumeIcon.icns"
+rm -rf "$VOLUME_ICONSET"
 
 echo "==> Creating $DMG"
-hdiutil create \
-  -volname "$APP_NAME" \
-  -srcfolder "$STAGE" \
-  -fs HFS+ \
-  -format UDZO \
-  -ov \
-  "$DMG" >/dev/null
+uvx --from dmgbuild==2.0.0 dmgbuild \
+  -s scripts/dmg/settings.py \
+  -D app="$APP_DST" \
+  -D assets="$ROOT/Assets/dmg" \
+  -D volume_icon="$DIST/VolumeIcon.icns" \
+  "$APP_NAME" \
+  "$DMG"
+rm -f "$DIST/VolumeIcon.icns"
 
 # Drop quarantine on the local artifact so you can smoke-test it
 xattr -c "$DMG" 2>/dev/null || true

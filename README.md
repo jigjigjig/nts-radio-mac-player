@@ -84,7 +84,7 @@ Debug builds accept `-PillAlwaysExpanded YES` to keep the pill open while you wo
 
 ### Package a GitHub Release
 
-With Xcode installed:
+With Xcode and [uv](https://docs.astral.sh/uv/) installed (`brew install uv`; it runs `dmgbuild` to lay out the disk image window):
 
 ```bash
 ./scripts/package-release.sh 1.0.1
@@ -94,4 +94,4 @@ With Xcode installed:
 # builds the disk image and creates the GitHub release (needs `gh` auth)
 ```
 
-The disk image keeps the same name in every release, so the download button always points at the newest one.
+The disk image keeps the same name in every release, so the download button always points at the newest one. Its window art lives in `Assets/dmg`; after changing `scripts/dmg/render-background.swift`, redraw it with `swift scripts/dmg/render-background.swift Assets/dmg`.
