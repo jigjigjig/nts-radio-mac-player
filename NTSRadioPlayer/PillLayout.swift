@@ -28,6 +28,9 @@ struct PillLayout: Equatable {
     /// Ears slide this far inward when expanded, to sit over the controls.
     static let expandedEarInset: CGFloat = 13
     static let controlsInset: CGFloat = 12
+    /// The show's picture, centred in the left ear.
+    static let artSize: CGFloat = 18
+    static let artCornerRadius: CGFloat = 4.5
     /// Transparent room around the expanded pill for its shadow.
     static let shadowMargin = NSEdgeInsets(top: 0, left: 28, bottom: 32, right: 28)
 

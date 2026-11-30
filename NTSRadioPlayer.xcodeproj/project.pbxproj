@@ -19,7 +19,10 @@
 		A1B2C3D4E5F6000000000B0A /* MediaControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000075 /* MediaControls.swift */; };
 		A1B2C3D4E5F6000000000B0B /* PillPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000076 /* PillPanel.swift */; };
 		A1B2C3D4E5F6000000000B0C /* PillLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000077 /* PillLayout.swift */; };
-		A1B2C3D4E5F6000000000B0D /* LevelMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000078 /* LevelMeter.swift */; };
+		A1B2C3D4E5F6000000000B0E /* ShowArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000079 /* ShowArt.swift */; };
+		A1B2C3D4E5F6000000000B0F /* ShowArtView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000007A /* ShowArtView.swift */; };
+		A1B2C3D4E5F6000000000B46 /* NowPlayingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000000A5 /* NowPlayingTests.swift */; };
+		A1B2C3D4E5F6000000000B47 /* ShowArtTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000000A6 /* ShowArtTests.swift */; };
 		A1B2C3D4E5F6000000000B41 /* StationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000000A0 /* StationTests.swift */; };
 		A1B2C3D4E5F6000000000B42 /* RadioPlayerServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000000A1 /* RadioPlayerServiceTests.swift */; };
 		A1B2C3D4E5F6000000000B44 /* TestDoubles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60000000000A3 /* TestDoubles.swift */; };
@@ -48,7 +51,10 @@
 		A1B2C3D4E5F6000000000075 /* MediaControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaControls.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000076 /* PillPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillPanel.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000077 /* PillLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillLayout.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F6000000000078 /* LevelMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelMeter.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000079 /* ShowArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowArt.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000007A /* ShowArtView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowArtView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60000000000A5 /* NowPlayingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60000000000A6 /* ShowArtTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowArtTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000090 /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConstants.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000091 /* Station.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Station.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000092 /* PlayerState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerState.swift; sourceTree = "<group>"; };
@@ -105,7 +111,8 @@
 				A1B2C3D4E5F6000000000076 /* PillPanel.swift */,
 				A1B2C3D4E5F6000000000077 /* PillLayout.swift */,
 				A1B2C3D4E5F6000000000071 /* PillView.swift */,
-				A1B2C3D4E5F6000000000078 /* LevelMeter.swift */,
+				A1B2C3D4E5F600000000007A /* ShowArtView.swift */,
+				A1B2C3D4E5F6000000000079 /* ShowArt.swift */,
 				A1B2C3D4E5F6000000000072 /* RadioPlayerService.swift */,
 				A1B2C3D4E5F6000000000073 /* AVPlayerEngine.swift */,
 				A1B2C3D4E5F6000000000075 /* MediaControls.swift */,
@@ -125,6 +132,8 @@
 				A1B2C3D4E5F60000000000A0 /* StationTests.swift */,
 				A1B2C3D4E5F60000000000A1 /* RadioPlayerServiceTests.swift */,
 				A1B2C3D4E5F60000000000A4 /* PillLayoutTests.swift */,
+				A1B2C3D4E5F60000000000A5 /* NowPlayingTests.swift */,
+				A1B2C3D4E5F60000000000A6 /* ShowArtTests.swift */,
 				A1B2C3D4E5F60000000000A3 /* TestDoubles.swift */,
 			);
 			path = NTSRadioPlayerTests;
@@ -233,7 +242,8 @@
 				A1B2C3D4E5F6000000000B0B /* PillPanel.swift in Sources */,
 				A1B2C3D4E5F6000000000B0C /* PillLayout.swift in Sources */,
 				A1B2C3D4E5F6000000000B02 /* PillView.swift in Sources */,
-				A1B2C3D4E5F6000000000B0D /* LevelMeter.swift in Sources */,
+				A1B2C3D4E5F6000000000B0F /* ShowArtView.swift in Sources */,
+				A1B2C3D4E5F6000000000B0E /* ShowArt.swift in Sources */,
 				A1B2C3D4E5F6000000000B03 /* RadioPlayerService.swift in Sources */,
 				A1B2C3D4E5F6000000000B04 /* AVPlayerEngine.swift in Sources */,
 				A1B2C3D4E5F6000000000B0A /* MediaControls.swift in Sources */,
@@ -252,6 +262,8 @@
 				A1B2C3D4E5F6000000000B41 /* StationTests.swift in Sources */,
 				A1B2C3D4E5F6000000000B42 /* RadioPlayerServiceTests.swift in Sources */,
 				A1B2C3D4E5F6000000000B45 /* PillLayoutTests.swift in Sources */,
+				A1B2C3D4E5F6000000000B46 /* NowPlayingTests.swift in Sources */,
+				A1B2C3D4E5F6000000000B47 /* ShowArtTests.swift in Sources */,
 				A1B2C3D4E5F6000000000B44 /* TestDoubles.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -318,7 +330,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.fede.NTSRadioPlayer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -347,7 +359,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.fede.NTSRadioPlayer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -370,7 +382,7 @@
 					"@loader_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.fede.NTSRadioPlayerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -393,7 +405,7 @@
 					"@loader_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.fede.NTSRadioPlayerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;

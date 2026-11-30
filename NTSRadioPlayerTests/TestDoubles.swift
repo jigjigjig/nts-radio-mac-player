@@ -63,7 +63,14 @@ final class InMemoryPlayerStateStore: PlayerStateStoring {
 }
 
 struct StubMetadataService: NTSLiveMetadataFetching {
-    var nowPlaying = NTSNowPlaying(nts1Title: "Morning Show", nts2Title: "Late Session")
+    var nowPlaying = NTSNowPlaying(
+        nts1: NTSShow(
+            title: "Morning Show",
+            pictureURL: URL(string: "https://media.example/morning.jpg"),
+            episodeURL: URL(string: "https://www.nts.live/shows/morning/episodes/morning-1")
+        ),
+        nts2: NTSShow(title: "Late Session")
+    )
 
     func fetchNowPlaying() async throws -> NTSNowPlaying {
         nowPlaying

@@ -6,12 +6,13 @@ final class RadioPlayerServiceTests: XCTestCase {
     private func makeService(
         engine: MockRadioPlaybackEngine = MockRadioPlaybackEngine(),
         store: InMemoryPlayerStateStore = InMemoryPlayerStateStore(),
+        metadata: StubMetadataService = StubMetadataService(),
         initialState: PlayerState? = .idle()
     ) -> RadioPlayerService {
         RadioPlayerService(
             engine: engine,
             stateStore: store,
-            metadataService: StubMetadataService(),
+            metadataService: metadata,
             initialState: initialState
         )
     }
@@ -119,6 +120,44 @@ final class RadioPlayerServiceTests: XCTestCase {
 
         XCTAssertEqual(sut.state.nts1NowTitle, "Morning Show")
         XCTAssertEqual(sut.state.nts2NowTitle, "Late Session")
+    }
+
+    func testShowLinksSurvivePlayAndPause() async throws {
+        let engine = MockRadioPlaybackEngine()
+        let sut = makeService(engine: engine)
+
+        sut.refreshNowPlaying()
+        await settle()
+        try await sut.play(station: .nts1)
+        engine.simulateEngineState(.playing)
+        await settle()
+        try await sut.togglePlayback()
+
+        XCTAssertEqual(sut.state.nts1PictureURL, URL(string: "https://media.example/morning.jpg"))
+        XCTAssertEqual(sut.state.nts1EpisodeURL, URL(string: "https://www.nts.live/shows/morning/episodes/morning-1"))
+        XCTAssertEqual(sut.state.nowTitle(for: .nts1), "Morning Show")
+    }
+
+    func testRefreshSchedulesNextFetchAfterTheFirstShowEnds() async {
+        let soon = Date.now.addingTimeInterval(600)
+        var metadata = StubMetadataService()
+        metadata.nowPlaying.nts1?.endsAt = soon.addingTimeInterval(1800)
+        metadata.nowPlaying.nts2?.endsAt = soon
+        let sut = makeService(metadata: metadata)
+
+        sut.refreshNowPlaying()
+        await settle()
+
+        XCTAssertEqual(sut.nextRefreshDate, soon.addingTimeInterval(5))
+    }
+
+    func testRefreshWithoutEndTimesSchedulesNothing() async {
+        let sut = makeService()
+
+        sut.refreshNowPlaying()
+        await settle()
+
+        XCTAssertNil(sut.nextRefreshDate)
     }
 
     func testUserDefaultsStoreRoundTrips() throws {

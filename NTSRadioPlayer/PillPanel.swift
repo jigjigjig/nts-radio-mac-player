@@ -125,6 +125,7 @@ final class PillController: NSObject {
     private let logger = Logger(subsystem: AppConstants.logSubsystem, category: "PillController")
     private let player: RadioPlayerService
     private let model: PillModel
+    private let artStore = ShowArtStore()
     private let panel = PillPanel()
     private let hostingView: PillHostingView
     private var isPointerInside = false
@@ -142,7 +143,7 @@ final class PillController: NSObject {
     init(player: RadioPlayerService) {
         self.player = player
         model = PillModel(layout: Self.currentLayout())
-        hostingView = PillHostingView(rootView: PillView(player: player, model: model))
+        hostingView = PillHostingView(rootView: PillView(player: player, model: model, artStore: artStore))
         super.init()
 
         hostingView.sizingOptions = []
@@ -264,6 +265,21 @@ final class PillController: NSObject {
     private func makeMenu() -> NSMenu {
         let menu = NSMenu()
 
+        let artStyle = NSMenuItem(title: "Art Style", action: nil, keyEquivalent: "")
+        let styles = NSMenu()
+        let current = ArtTreatment.current
+        for treatment in ArtTreatment.allCases {
+            let item = NSMenuItem(title: treatment.title, action: #selector(chooseArtStyle(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = treatment.rawValue
+            item.state = treatment == current ? .on : .off
+            styles.addItem(item)
+        }
+        artStyle.submenu = styles
+        menu.addItem(artStyle)
+
+        menu.addItem(.separator())
+
         let login = NSMenuItem(title: "Open at Login", action: #selector(toggleOpenAtLogin), keyEquivalent: "")
         login.target = self
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
@@ -276,6 +292,11 @@ final class PillController: NSObject {
         menu.addItem(quit)
 
         return menu
+    }
+
+    @objc private func chooseArtStyle(_ sender: NSMenuItem) {
+        guard let style = sender.representedObject as? String else { return }
+        UserDefaults.standard.set(style, forKey: ArtTreatment.defaultsKey)
     }
 
     @objc private func toggleOpenAtLogin() {

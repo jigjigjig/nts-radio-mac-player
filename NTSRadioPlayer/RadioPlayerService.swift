@@ -14,6 +14,9 @@ final class RadioPlayerService: ObservableObject {
     private var pendingStation: Station?
     private var metadataTask: Task<Void, Never>?
     private var lastMetadataFetch: Date?
+    private var scheduledRefresh: Task<Void, Never>?
+    /// When the next fetch runs on its own; nil when none is scheduled.
+    private(set) var nextRefreshDate: Date?
 
     init(
         engine: RadioPlaybackEngine = AVPlayerEngine(),
@@ -39,6 +42,10 @@ final class RadioPlayerService: ObservableObject {
                 self.handleEngineState(engineState)
             }
         }
+    }
+
+    deinit {
+        scheduledRefresh?.cancel()
     }
 
     /// A relaunch must never start audio on its own, so a persisted
@@ -143,9 +150,50 @@ final class RadioPlayerService: ObservableObject {
             case .success(let nowPlaying):
                 self.lastMetadataFetch = .now
                 self.mergeMetadata(nowPlaying)
+                self.scheduleRefresh(at: Self.nextRefresh(after: nowPlaying))
             case .failure(let error):
                 self.logger.debug("metadata fetch skipped error=\(error.localizedDescription, privacy: .public)")
+                self.scheduleRefresh(at: .now.addingTimeInterval(60))
             }
+        }
+    }
+
+    /// When to fetch again so the pill follows the schedule: a few seconds
+    /// after the first show to end. If the API still lists a show that has
+    /// already ended, wait a little rather than asking again straight away.
+    nonisolated static func nextRefresh(
+        after nowPlaying: NTSNowPlaying,
+        now: Date = .now,
+        settle: TimeInterval = 5,
+        minimumDelay: TimeInterval = 30
+    ) -> Date? {
+        guard let change = nowPlaying.nextChange else {
+            return nil
+        }
+
+        return max(change.addingTimeInterval(settle), now.addingTimeInterval(minimumDelay))
+    }
+
+    private func scheduleRefresh(at date: Date?) {
+        scheduledRefresh?.cancel()
+        scheduledRefresh = nil
+        nextRefreshDate = date
+        guard let date else {
+            return
+        }
+
+        logger.debug("next metadata refresh at=\(date, privacy: .public)")
+        let delay = max(0, date.timeIntervalSinceNow)
+        scheduledRefresh = Task { [weak self] in
+            // Task.sleep runs on the continuous clock, so a Mac that slept
+            // past the deadline refreshes as soon as it wakes.
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled, let self else {
+                return
+            }
+
+            self.scheduledRefresh = nil
+            self.refreshNowPlaying(maxAge: 0)
         }
     }
 
@@ -217,13 +265,12 @@ final class RadioPlayerService: ObservableObject {
     }
 
     private func isEquivalent(_ lhs: PlayerState, _ rhs: PlayerState) -> Bool {
-        lhs.currentStation == rhs.currentStation
-            && lhs.isPlaying == rhs.isPlaying
-            && lhs.statusText == rhs.statusText
-            && (lhs.lastError ?? "") == (rhs.lastError ?? "")
-            && lhs.nts1NowTitle == rhs.nts1NowTitle
-            && lhs.nts2NowTitle == rhs.nts2NowTitle
-            && lhs.metadataUpdatedAt == rhs.metadataUpdatedAt
+        var lhs = lhs
+        lhs.updatedAt = rhs.updatedAt
+        if (lhs.lastError ?? "") == (rhs.lastError ?? "") {
+            lhs.lastError = rhs.lastError
+        }
+        return lhs == rhs
     }
 
     private func applyWithMetadata(
@@ -232,16 +279,12 @@ final class RadioPlayerService: ObservableObject {
         statusText: String,
         lastError: String?
     ) {
-        let newState = PlayerState(
-            currentStation: currentStation,
-            isPlaying: isPlaying,
-            statusText: statusText,
-            lastError: lastError,
-            updatedAt: .now,
-            nts1NowTitle: state.nts1NowTitle,
-            nts2NowTitle: state.nts2NowTitle,
-            metadataUpdatedAt: state.metadataUpdatedAt
-        )
+        var newState = state
+        newState.currentStation = currentStation
+        newState.isPlaying = isPlaying
+        newState.statusText = statusText
+        newState.lastError = lastError
+        newState.updatedAt = .now
         apply(newState)
     }
 

@@ -44,8 +44,9 @@ It clears the "downloaded from the internet" flag, so macOS stops asking.
 
 - **Hover** the pill to open it. Click **1** or **2** to tune in, and the orange button to play or pause.
 - **Hover a station** you're not on to see what it's playing before you switch.
+- **Click the picture** of the show on now to open it on nts.live.
 - **Media keys** and Control Center work too. Next and previous swap between NTS 1 and NTS 2.
-- **Right-click** the pill for **Open at Login**, so it's always there, or **Quit**.
+- **Right-click** the pill for **Art Style**, to change how the show's picture looks, **Open at Login**, so it's always there, or **Quit**.
 
 ## Troubleshooting
 
@@ -70,7 +71,7 @@ A single native macOS app: SwiftUI inside a borderless, non-activating `NSPanel`
 - `PillPanel.swift`: the panel, pointer tracking, hover open/close, right-click menu
 - `PillLayout.swift`: pill size and position for notched and plain screens
 - `PillView.swift`: the pill UI and its morph animation
-- `LevelMeter.swift`: the level meter, animated with Core Animation so it costs nothing per frame
+- `ShowArtView.swift` / `ShowArt.swift`: the show's picture in the left ear, its transitions, toning and image cache
 - `RadioPlayerService.swift` / `AVPlayerEngine.swift`: playback and live show titles
 - `MediaControls.swift`: media keys and Now Playing
 

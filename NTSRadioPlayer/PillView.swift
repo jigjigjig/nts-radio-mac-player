@@ -1,13 +1,18 @@
+import AppKit
 import SwiftUI
 
-/// The black pill hanging from the top of the screen. At rest it shows a
-/// level meter and the station; on hover it opens to the 1 / 2 / play row.
+/// The black pill hanging from the top of the screen. At rest it shows the
+/// picture of the show on now and the station; on hover it opens to the
+/// 1 / 2 / play row.
 struct PillView: View {
     @ObservedObject var player: RadioPlayerService
     let model: PillModel
+    let artStore: ShowArtStore
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var targetFrames: [HoverTarget: CGRect] = [:]
+    // Set from the right-click "Art Style" menu.
+    @AppStorage(ArtTreatment.defaultsKey) private var artTreatment: ArtTreatment = .colour
 
     fileprivate static let space = "pill"
 
@@ -41,6 +46,10 @@ struct PillView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .coordinateSpace(name: Self.space)
         .onPreferenceChange(HoverFramesKey.self) { targetFrames = $0 }
+        .task(id: status.pictureURLsByStation) {
+            // Both channels, so switching station has its picture ready.
+            artStore.load(status.pictureURLsByStation)
+        }
         .animation(morphAnimation(expanded: expanded), value: expanded)
         .ignoresSafeArea()
         .environment(\.colorScheme, .dark)
@@ -49,18 +58,67 @@ struct PillView: View {
     // MARK: Ears
 
     private func ears(status: PillStatus, expanded: Bool) -> some View {
-        HStack(spacing: 0) {
-            LevelMeter(mode: status.meterMode, reduceMotion: reduceMotion)
-                .frame(width: 10, height: 10)
-                .frame(width: PillLayout.earWidth)
-                .accessibilityHidden(true)
+        let band = model.layout.bandHeight
+        let bleedWidth = artTreatment.bleed?.width(in: model.layout)
 
-            Spacer(minLength: 0)
+        return ZStack(alignment: .leading) {
+            // A bleeding picture hangs off the pill's edge, so it stays put
+            // when the ears slide in.
+            if let bleedWidth {
+                showArt(
+                    status: status,
+                    size: CGSize(width: bleedWidth, height: band),
+                    hitSize: CGSize(width: bleedWidth, height: band)
+                )
+            }
 
-            stationMark(status: status)
-                .frame(width: PillLayout.earWidth)
+            HStack(spacing: 0) {
+                if bleedWidth != nil {
+                    Color.clear
+                        .frame(width: PillLayout.earWidth)
+                        .allowsHitTesting(false)
+                } else {
+                    showArt(
+                        status: status,
+                        size: CGSize(width: PillLayout.artSize, height: PillLayout.artSize),
+                        hitSize: CGSize(width: PillLayout.earWidth, height: band)
+                    )
+                }
+
+                Spacer(minLength: 0)
+
+                stationMark(status: status)
+                    .frame(width: PillLayout.earWidth)
+            }
+            .padding(.horizontal, expanded ? PillLayout.expandedEarInset : 0)
         }
-        .padding(.horizontal, expanded ? PillLayout.expandedEarInset : 0)
+    }
+
+    /// The show's picture; clicking it opens the episode on nts.live.
+    private func showArt(status: PillStatus, size: CGSize, hitSize: CGSize) -> some View {
+        let link = status.episodeURL
+        let title = status.station.map { status.titles[$0] ?? $0.displayName }
+
+        return Button {
+            if let link {
+                NSWorkspace.shared.open(link)
+            }
+        } label: {
+            ShowArtView(
+                phase: status.phase,
+                station: status.station,
+                artwork: artStore.artwork(for: status.pictureURL),
+                treatment: artTreatment,
+                size: size
+            )
+            .frame(width: hitSize.width, height: hitSize.height)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ShowArtButtonStyle(isHovered: link != nil && hoveredTarget == .art))
+        .allowsHitTesting(link != nil)
+        .reportFrame(as: .art)
+        .accessibilityLabel(title.map { "Open \($0) on nts.live" } ?? "Show picture")
+        .accessibilityHidden(link == nil)
     }
 
     @ViewBuilder
@@ -71,19 +129,25 @@ struct PillView: View {
                 .foregroundStyle(Color.pillAccent)
                 .accessibilityLabel("Stream unavailable")
         } else if let station = status.station {
-            Text(station.badgeLabel)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(.white.opacity(status.isOnAir ? 0.95 : 0.5))
-                .contentTransition(.numericText())
-                .animation(.easeOut(duration: 0.2), value: station)
-                .accessibilityLabel(station.displayName)
+            if artTreatment.showsStationNumber {
+                stationNumber(station, status: status)
+            }
         } else {
             Text("NTS")
                 .font(.system(size: 8.5, weight: .heavy))
                 .tracking(0.6)
                 .foregroundStyle(.white.opacity(0.7))
         }
+    }
+
+    private func stationNumber(_ station: Station, status: PillStatus) -> some View {
+        Text(station.badgeLabel)
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(.white.opacity(status.isOnAir ? 0.95 : 0.5))
+                .contentTransition(.numericText())
+                .animation(.easeOut(duration: 0.2), value: station)
+                .accessibilityLabel(station.displayName)
     }
 
     // MARK: Controls
@@ -196,12 +260,14 @@ struct PillStatus: Equatable {
     var phase: Phase
     var station: Station?
     var titles: [Station: String]
+    var pictureURLs: [Station: URL]
+    var episodeURLs: [Station: URL]
 
     init(state: PlayerState) {
         station = state.currentStation
-        titles = Dictionary(uniqueKeysWithValues: Station.allCases.compactMap { station in
-            state.nowTitle(for: station).map { (station, $0) }
-        })
+        titles = Self.byStation(state.nowTitle(for:))
+        pictureURLs = Self.byStation(state.pictureURL(for:))
+        episodeURLs = Self.byStation(state.episodeURL(for:))
 
         if !(state.lastError ?? "").isEmpty || state.statusText == "Unavailable" {
             phase = .unavailable
@@ -227,13 +293,25 @@ struct PillStatus: Equatable {
         isOnAir
     }
 
-    var meterMode: LevelMeter.Mode {
-        switch phase {
-        case .live: .live
-        case .tuning: .tuning
-        case .paused: .resting
-        case .idle, .unavailable: .off
-        }
+    /// The picture of the show on the current station.
+    var pictureURL: URL? {
+        station.flatMap { pictureURLs[$0] }
+    }
+
+    /// Where clicking the picture goes; nothing before a station is picked.
+    var episodeURL: URL? {
+        phase == .idle ? nil : station.flatMap { episodeURLs[$0] }
+    }
+
+    /// Every channel's picture, in station order.
+    var pictureURLsByStation: [URL] {
+        Station.allCases.compactMap { pictureURLs[$0] }
+    }
+
+    private static func byStation<Value>(_ value: (Station) -> Value?) -> [Station: Value] {
+        Dictionary(uniqueKeysWithValues: Station.allCases.compactMap { station in
+            value(station).map { (station, $0) }
+        })
     }
 
     /// Caption and title for the controls row. Hovering a station that isn't
@@ -350,6 +428,7 @@ private struct PlayButtonStyle: ButtonStyle {
 enum HoverTarget: Hashable {
     case station(Station)
     case play
+    case art
 }
 
 private struct HoverFramesKey: PreferenceKey {
@@ -379,4 +458,14 @@ private struct BlurModifier: ViewModifier {
     func body(content: Content) -> some View {
         content.blur(radius: radius)
     }
+}
+
+// MARK: - Colour
+
+extension NSColor {
+    static let pillAccent = NSColor(srgbRed: 1, green: 0.604, blue: 0.302, alpha: 1)
+}
+
+extension Color {
+    static let pillAccent = Color(nsColor: .pillAccent)
 }
