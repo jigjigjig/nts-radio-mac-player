@@ -3,7 +3,7 @@
 A tiny always-on player for [NTS Radio](https://www.nts.live/). It hangs from the top of your Mac's screen as a small black pill, wrapped around the notch. Hover it to pick NTS 1 or NTS 2 and press play.
 
 <p align="center">
-  <img src="Assets/demo.webp" width="800" alt="The black pill around the MacBook notch opens on hover. Hovering 2 shows what NTS 2 is playing, clicking it tunes in, and hovering 1 shows what NTS 1 is playing.">
+  <img src="Assets/demo.webp" width="800" alt="The black pill around the MacBook notch shows the picture of the show on now and opens on hover. Hovering 2 shows what NTS 2 is playing. Clicking it tunes in, and NTS 2's picture flickers on. Hovering 1 shows what NTS 1 is playing.">
 </p>
 
 <p align="center">
