@@ -74,8 +74,8 @@ struct ArtToneTests {
         #expect(behind.width(in: plain) == PillLayout.earWidth + 4)
     }
 
-    @Test func `Core Image toning matches the maths on encoded values`() throws {
-        let png = try onePixelPNG(red: 128, green: 128, blue: 128)
+    @Test func `Thumbnail toning matches the maths on encoded values`() throws {
+        let png = try solidPNG(red: 128, green: 128, blue: 128)
         let artwork = try #require(ShowArtwork(url: URL(string: "https://media.example/grey.png")!, data: png))
 
         // Within one step of 8-bit rounding.
@@ -88,12 +88,69 @@ struct ArtToneTests {
         #expect(close(try pixel(artwork.image(.duotone, lit: false)), [53, 53, 53]))
     }
 
+    @Test func `oversized pictures keep their aspect ratio within the thumbnail budget`() throws {
+        let png = try solidPNG(width: 2048, height: 1024, red: 255, green: 0, blue: 0)
+        let art = try #require(ShowArtwork(url: URL(fileURLWithPath: "/large.png"), data: png))
+
+        for tone in ArtTone.allCases {
+            for lit in [true, false] {
+                let image = try #require(art.image(tone, lit: lit))
+                #expect(image.width == 128)
+                #expect(image.height == 64)
+            }
+        }
+        #expect(try pixel(art.image(.colour, lit: true)) == [217, 0, 0])
+        #expect(try pixel(art.image(.colour, lit: false)) == [23, 23, 23])
+    }
+
+    @Test func `duotone applies the colour bias in proportion to alpha`() throws {
+        let png = try solidPNG(red: 0, green: 0, blue: 0, alpha: 0.5)
+        let art = try #require(ShowArtwork(url: URL(fileURLWithPath: "/transparent.png"), data: png))
+        let image = try #require(art.image(.duotone, lit: true))
+        let context = try #require(sRGBContext())
+        context.draw(image, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        let bytes = try #require(context.data).assumingMemoryBound(to: UInt8.self)
+        #expect(bytes[0] == 4)
+        #expect(bytes[3] == 128)
+    }
+
+    @MainActor
+    @Test func `only the current station pictures survive a schedule change`() async throws {
+        let png = try solidPNG(red: 255, green: 0, blue: 0)
+        let store = ShowArtStore { url in ShowArtwork(url: url, data: png) }
+        let urls = (0..<12).map { URL(fileURLWithPath: "/\($0).png") }
+        for (one, two) in zip(urls, urls.dropFirst()) {
+            await store.load([one, two])
+            #expect(Set(store.artworks.keys) == [one, two])
+        }
+        await store.load([])
+        #expect(store.artworks.isEmpty)
+    }
+
+    @MainActor
+    @Test func `a cancelled download cannot restore an old show's picture`() async throws {
+        let png = try solidPNG(red: 255, green: 0, blue: 0)
+        let started = AsyncStream<Void>.makeStream()
+        let store = ShowArtStore { url in
+            started.continuation.yield()
+            try? await Task.sleep(for: .seconds(30))
+            return ShowArtwork(url: url, data: png)
+        }
+        let load = Task { await store.load([URL(fileURLWithPath: "/old.png")]) }
+        for await _ in started.stream { break }
+        load.cancel()
+        await load.value
+        #expect(store.artworks.isEmpty)
+    }
+
     // MARK: Helpers
 
-    func onePixelPNG(red: UInt8, green: UInt8, blue: UInt8) throws -> Data {
-        let context = try #require(sRGBContext())
-        context.setFillColor(CGColor(srgbRed: CGFloat(red) / 255, green: CGFloat(green) / 255, blue: CGFloat(blue) / 255, alpha: 1))
-        context.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
+    func solidPNG(
+        width: Int = 1, height: Int = 1, red: UInt8, green: UInt8, blue: UInt8, alpha: CGFloat = 1
+    ) throws -> Data {
+        let context = try #require(sRGBContext(width: width, height: height))
+        context.setFillColor(CGColor(srgbRed: CGFloat(red) / 255, green: CGFloat(green) / 255, blue: CGFloat(blue) / 255, alpha: alpha))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         let image = try #require(context.makeImage())
 
         let data = NSMutableData()
@@ -111,13 +168,13 @@ struct ArtToneTests {
         return [Int(bytes[0]), Int(bytes[1]), Int(bytes[2])]
     }
 
-    func sRGBContext() -> CGContext? {
+    func sRGBContext(width: Int = 1, height: Int = 1) -> CGContext? {
         CGContext(
             data: nil,
-            width: 1,
-            height: 1,
+            width: width,
+            height: height,
             bitsPerComponent: 8,
-            bytesPerRow: 4,
+            bytesPerRow: 4 * width,
             space: CGColorSpace(name: CGColorSpace.sRGB)!,
             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         )

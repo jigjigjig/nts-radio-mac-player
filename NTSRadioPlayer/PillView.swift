@@ -22,6 +22,7 @@ struct PillView: View {
         let corners = expanded ? PillLayout.expandedCorners : PillLayout.collapsedCorners
         let size = layout.pillSize(expanded: expanded)
         let status = PillStatus(state: player.state)
+        let pictures = status.phase == .idle ? [] : status.pictureURLsByStation
         let shape = PillShape(flare: corners.flare, radius: corners.radius)
 
         VStack(spacing: 0) {
@@ -46,9 +47,9 @@ struct PillView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .coordinateSpace(name: Self.space)
         .onPreferenceChange(HoverFramesKey.self) { targetFrames = $0 }
-        .task(id: status.pictureURLsByStation) {
+        .task(id: pictures) {
             // Both channels, so switching station has its picture ready.
-            artStore.load(status.pictureURLsByStation)
+            await artStore.load(pictures)
         }
         .animation(morphAnimation(expanded: expanded), value: expanded)
         .ignoresSafeArea()

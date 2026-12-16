@@ -1,5 +1,43 @@
+import AVFoundation
 import XCTest
 @testable import NTSRadioPlayer
+
+@MainActor
+final class AVPlayerEngineTests: XCTestCase {
+    func testPauseDetachesStreamAndIgnoresLateNotifications() throws {
+        let player = AVPlayer()
+        let engine = AVPlayerEngine(player: player)
+        var states: [RadioEngineState] = []
+        engine.onStateChange = { states.append($0) }
+        try engine.load(url: URL(fileURLWithPath: "/test-stream.mp3"))
+        let stream = try XCTUnwrap(player.currentItem)
+
+        engine.pause()
+        XCTAssertNil(player.currentItem)
+        XCTAssertEqual(states.last, .paused)
+
+        let pausedStates = states
+        NotificationCenter.default.post(name: AVPlayerItem.playbackStalledNotification, object: stream)
+        NotificationCenter.default.post(name: .AVPlayerItemFailedToPlayToEndTime, object: stream)
+        XCTAssertEqual(states, pausedStates)
+    }
+
+    func testReloadAfterPauseUsesFreshStream() throws {
+        let player = AVPlayer()
+        let engine = AVPlayerEngine(player: player)
+        let url = URL(fileURLWithPath: "/test-stream.mp3")
+        try engine.load(url: url)
+        let first = try XCTUnwrap(player.currentItem)
+        engine.pause()
+
+        try engine.load(url: url)
+        let second = try XCTUnwrap(player.currentItem)
+        XCTAssertFalse(first === second)
+        XCTAssertEqual((second.asset as? AVURLAsset)?.url, url)
+        engine.pause()
+        XCTAssertNil(player.currentItem)
+    }
+}
 
 @MainActor
 final class RadioPlayerServiceTests: XCTestCase {

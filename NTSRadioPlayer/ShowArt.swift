@@ -1,5 +1,6 @@
+import Accelerate
 import AppKit
-import CoreImage
+import ImageIO
 import Observation
 import os
 
@@ -149,138 +150,117 @@ extension NSColor {
 
 // MARK: - Artwork
 
-/// One downloaded picture, toned for every treatment, live and paused.
+/// Keep one small source so a style change never needs another download.
 struct ShowArtwork: Equatable {
-    struct Pair {
-        var lit: CGImage
-        var paused: CGImage
-    }
-
     let url: URL
-    private let tones: [ArtTone: Pair]
+    private let picture: CGImage
 
-    func image(_ tone: ArtTone, lit: Bool) -> CGImage? {
-        tones[tone].map { lit ? $0.lit : $0.paused }
+    /// The widest art style is 60 points on a 2x display. Downsample before
+    /// decoding so even an unexpectedly large original stays inexpensive.
+    init?(url: URL, data: Data) {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 128,
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let picture = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        else { return nil }
+
+        self.url = url
+        self.picture = picture
     }
 
     static func == (lhs: ShowArtwork, rhs: ShowArtwork) -> Bool {
         lhs.url == rhs.url
     }
-}
 
-extension ShowArtwork {
-    // Colour management off: the maths runs on the sRGB-encoded values, as
-    // the prototype's filters do.
-    private static let context = CIContext(options: [
-        .workingColorSpace: NSNull(),
-        .cacheIntermediates: false
-    ])
+    /// The view only needs the selected tone, once per picture or style change.
+    func image(_ tone: ArtTone, lit: Bool) -> CGImage? {
+        guard let sRGB = CGColorSpace(name: CGColorSpace.sRGB),
+              let format = vImage_CGImageFormat(
+                bitsPerComponent: 8, bitsPerPixel: 32, colorSpace: sRGB,
+                bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)
+              ),
+              var pixels = try? vImage_Buffer(cgImage: picture, format: format)
+        else { return nil }
+        defer { pixels.free() }
 
-    /// Decodes and tones a picture. Slow-ish; call it off the main actor.
-    init?(url: URL, data: Data) {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let picture = CGImageSourceCreateImageAtIndex(source, 0, nil),
-              let sRGB = CGColorSpace(name: CGColorSpace.sRGB)
-        else {
-            return nil
-        }
+        // vImage multiplies row vectors. Applying the bias through the alpha
+        // channel keeps transparent pixels transparent in premultiplied RGBA.
+        let m = tone.matrix(lit: lit)
+        let divisor: Int32 = 16384
+        let matrix = [
+            m.red.x, m.green.x, m.blue.x, 0,
+            m.red.y, m.green.y, m.blue.y, 0,
+            m.red.z, m.green.z, m.blue.z, 0,
+            m.bias.x, m.bias.y, m.bias.z, 1
+        ].map { Int16(($0 * Double(divisor)).rounded()) }
 
-        let input = CIImage(cgImage: picture)
-        var tones: [ArtTone: Pair] = [:]
-        for tone in ArtTone.allCases {
-            guard let lit = Self.render(input, tone.matrix(lit: true), colorSpace: sRGB),
-                  let paused = Self.render(input, tone.matrix(lit: false), colorSpace: sRGB)
-            else {
-                return nil
-            }
-            tones[tone] = Pair(lit: lit, paused: paused)
-        }
-
-        self.url = url
-        self.tones = tones
-    }
-
-    private static func render(_ input: CIImage, _ matrix: ToneMatrix, colorSpace: CGColorSpace) -> CGImage? {
-        let vector = { (v: SIMD3<Double>) in CIVector(x: v.x, y: v.y, z: v.z, w: 0) }
-        let filter = CIFilter(name: "CIColorMatrix", parameters: [
-            kCIInputImageKey: input,
-            "inputRVector": vector(matrix.red),
-            "inputGVector": vector(matrix.green),
-            "inputBVector": vector(matrix.blue),
-            "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
-            "inputBiasVector": vector(matrix.bias)
-        ])
-        guard let output = filter?.outputImage else {
-            return nil
-        }
-
-        return context.createCGImage(output, from: input.extent, format: .RGBA8, colorSpace: colorSpace)
+        var output = pixels
+        guard vImageMatrixMultiply_ARGB8888(&pixels, &output, matrix, divisor, nil, nil, 0) == kvImageNoError
+        else { return nil }
+        return try? output.createCGImage(format: format)
     }
 }
 
 // MARK: - Store
 
-/// Downloads show pictures and keeps the last few in memory, toned.
+/// Retains just the pictures currently on air, one per station.
 @MainActor
 @Observable
 final class ShowArtStore {
     private(set) var artworks: [URL: ShowArtwork] = [:]
 
-    @ObservationIgnored private var loads: [URL: Task<Void, Never>] = [:]
-    @ObservationIgnored private var recent: [URL] = []
-    @ObservationIgnored private let session: URLSession
-    @ObservationIgnored private let logger = Logger(subsystem: AppConstants.logSubsystem, category: "ShowArtStore")
+    private let fetch: @Sendable (URL) async -> ShowArtwork?
+    private nonisolated static let logger = Logger(subsystem: AppConstants.logSubsystem, category: "ShowArtStore")
 
-    /// Now and next on two channels, with room to spare.
-    private static let capacity = 8
-    private static let attempts = 3
-
-    init(session: URLSession = .shared) {
-        self.session = session
+    init(fetch: @escaping @Sendable (URL) async -> ShowArtwork? = { await ShowArtStore.download($0) }) {
+        self.fetch = fetch
     }
 
     func artwork(for url: URL?) -> ShowArtwork? {
         url.flatMap { artworks[$0] }
     }
 
-    /// Starts downloading any of `urls` not already cached or on the way.
-    func load(_ urls: [URL]) {
-        for url in urls where artworks[url] == nil && loads[url] == nil {
-            loads[url] = Task { [weak self, session] in
-                for attempt in 1...Self.attempts {
-                    if let artwork = await Self.fetch(url, session: session) {
-                        self?.store(artwork)
-                        break
-                    }
-                    self?.logger.debug("art download failed attempt=\(attempt) url=\(url, privacy: .public)")
-                    guard attempt < Self.attempts else { break }
-                    try? await Task.sleep(for: .seconds(30))
-                    if Task.isCancelled { break }
+    /// The pill's .task cancels the group (including retries) at a show change.
+    func load(_ urls: [URL]) async {
+        guard !Task.isCancelled else { return }
+        let wanted = Set(urls)
+        for url in artworks.keys where !wanted.contains(url) {
+            artworks[url] = nil
+        }
+
+        await withTaskGroup(of: ShowArtwork?.self) { group in
+            for url in wanted where artworks[url] == nil {
+                group.addTask { [fetch] in await fetch(url) }
+            }
+            for await artwork in group {
+                guard !Task.isCancelled else { return }
+                if let artwork {
+                    artworks[artwork.url] = artwork
                 }
-                self?.loads[url] = nil
             }
         }
     }
 
-    private nonisolated static func fetch(_ url: URL, session: URLSession) async -> ShowArtwork? {
+    private nonisolated static func download(_ url: URL) async -> ShowArtwork? {
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
 
-        guard let download = try? await session.data(for: request),
-              let http = download.1 as? HTTPURLResponse, (200...299).contains(http.statusCode)
-        else {
-            return nil
+        for attempt in 1...3 {
+            if attempt > 1 {
+                do { try await Task.sleep(for: .seconds(30)) } catch { return nil }
+            }
+            guard !Task.isCancelled else { return nil }
+            if let (data, response) = try? await URLSession.shared.data(for: request),
+               let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
+               !Task.isCancelled, let artwork = ShowArtwork(url: url, data: data) {
+                return artwork
+            }
+            logger.debug("art download failed attempt=\(attempt) url=\(url, privacy: .public)")
         }
-
-        return ShowArtwork(url: url, data: download.0)
-    }
-
-    private func store(_ artwork: ShowArtwork) {
-        artworks[artwork.url] = artwork
-        recent.removeAll { $0 == artwork.url }
-        recent.append(artwork.url)
-        while recent.count > Self.capacity {
-            artworks[recent.removeFirst()] = nil
-        }
+        return nil
     }
 }

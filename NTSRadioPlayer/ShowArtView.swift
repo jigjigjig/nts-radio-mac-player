@@ -24,9 +24,17 @@ struct ShowArtView: View {
 
     private struct Slot {
         var artwork: ShowArtwork?
+        var paused: CGImage?
+        var lit: CGImage?
         var opacity = 0.0
         /// Bumped to play the flicker.
         var flicker = 0
+
+        mutating func set(_ picture: ShowArtwork?, tone: ArtTone) {
+            artwork = picture
+            paused = picture?.image(tone, lit: false)
+            lit = picture?.image(tone, lit: true)
+        }
     }
 
     private var input: ArtPlan.Input {
@@ -43,11 +51,17 @@ struct ShowArtView: View {
                     .opacity(placeholderOpacity)
             }
 
-            slot(0, tone: tone)
-            slot(1, tone: tone)
+            slot(0)
+            slot(1)
         }
         .frame(width: size.width, height: size.height)
         .modifier(ArtShape(bleed: treatment.bleed))
+        .onChange(of: tone) { _, tone in
+            for index in slots.indices {
+                let picture = slots[index].artwork
+                slots[index].set(picture, tone: tone)
+            }
+        }
         .onAppear {
             if let plan = ArtPlan.make(from: nil, to: input, shown: nil, reduceMotion: reduceMotion) {
                 apply(plan, animated: false)
@@ -60,14 +74,14 @@ struct ShowArtView: View {
         }
     }
 
-    private func slot(_ index: Int, tone: ArtTone) -> some View {
+    private func slot(_ index: Int) -> some View {
         let slot = slots[index]
 
         // The paused look sits underneath, so the flicker runs between dim
         // and lit rather than through black.
         return ZStack {
-            picture(slot.artwork?.image(tone, lit: false))
-            picture(slot.artwork?.image(tone, lit: true))
+            picture(slot.paused)
+            picture(slot.lit)
                 .keyframeAnimator(initialValue: 1.0, trigger: slot.flicker) { content, multiplier in
                     content.opacity(multiplier)
                 } keyframes: { _ in
@@ -127,15 +141,17 @@ struct ShowArtView: View {
         switch motion {
         case .cut:
             withoutAnimation {
-                slots[front].artwork = picture
+                slots[front].set(picture, tone: treatment.tone)
                 slots[front].opacity = 1
+                slots[back].set(nil, tone: treatment.tone)
                 slots[back].opacity = 0
             }
         case .flicker:
             // The new picture swaps in at the start of the flicker.
             withoutAnimation {
-                slots[back].artwork = picture
+                slots[back].set(picture, tone: treatment.tone)
                 slots[back].opacity = 1
+                slots[front].set(nil, tone: treatment.tone)
                 slots[front].opacity = 0
             }
             slots[back].flicker += 1
@@ -149,12 +165,17 @@ struct ShowArtView: View {
 
     private func fade(to picture: ShowArtwork?, in back: Int, _ curve: Animation) {
         withoutAnimation {
-            slots[back].artwork = picture
+            slots[back].set(picture, tone: treatment.tone)
             slots[back].opacity = 0
         }
-        withAnimation(curve) {
+        withAnimation(curve, completionCriteria: .removed) {
             slots[back].opacity = 1
             slots[1 - back].opacity = 0
+        } completion: {
+            // A rapid station switch may already have reused the old slot.
+            if slots[1 - back].opacity == 0 {
+                slots[1 - back].set(nil, tone: treatment.tone)
+            }
         }
         front = back
     }

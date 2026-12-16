@@ -26,9 +26,7 @@ final class AVPlayerEngine: NSObject, RadioPlaybackEngine {
     private var timeControlObservation: NSKeyValueObservation?
     private var rateObservation: NSKeyValueObservation?
     private var itemStatusObservation: NSKeyValueObservation?
-    private var itemErrorLogObserver: NSObjectProtocol?
-    private var failedToPlayToEndObserver: NSObjectProtocol?
-    private var stalledObserver: NSObjectProtocol?
+    private var itemObservers: [NSObjectProtocol] = []
     private var intendsToPlay = false
     private var lastPublishedState: RadioEngineState = .idle
 
@@ -42,19 +40,7 @@ final class AVPlayerEngine: NSObject, RadioPlaybackEngine {
     deinit {
         timeControlObservation?.invalidate()
         rateObservation?.invalidate()
-        itemStatusObservation?.invalidate()
-
-        if let failedToPlayToEndObserver {
-            NotificationCenter.default.removeObserver(failedToPlayToEndObserver)
-        }
-
-        if let stalledObserver {
-            NotificationCenter.default.removeObserver(stalledObserver)
-        }
-
-        if let itemErrorLogObserver {
-            NotificationCenter.default.removeObserver(itemErrorLogObserver)
-        }
+        detachItemObservers()
     }
 
     func load(url: URL) throws {
@@ -64,6 +50,7 @@ final class AVPlayerEngine: NSObject, RadioPlaybackEngine {
         // `.paused` and a freshly-replaced item can't leak a transient
         // `.playing` status that triggers a false "Playing" publish before the
         // new stream is actually buffered.
+        detachItemObservers()
         player.pause()
 
         let asset = AVURLAsset(url: url)
@@ -88,7 +75,12 @@ final class AVPlayerEngine: NSObject, RadioPlaybackEngine {
     func pause() {
         logger.log("pause intendsToPlay=false")
         intendsToPlay = false
+        // A paused live MP3 keeps buffering. Resume always loads a fresh
+        // stream, so drop the item and its observers as soon as we stop.
+        detachItemObservers()
         player.pause()
+        currentItem = nil
+        player.replaceCurrentItem(with: nil)
         publish(.paused)
     }
 
@@ -102,10 +94,18 @@ final class AVPlayerEngine: NSObject, RadioPlaybackEngine {
         }
     }
 
-    private func attachItemObservers(for item: AVPlayerItem) {
+    private func detachItemObservers() {
         itemStatusObservation?.invalidate()
+        itemStatusObservation = nil
+        for observer in itemObservers {
+            NotificationCenter.default.removeObserver(observer)
+        }
+        itemObservers.removeAll()
+    }
+
+    private func attachItemObservers(for item: AVPlayerItem) {
         itemStatusObservation = item.observe(\.status, options: [.initial, .new]) { [weak self] observedItem, _ in
-            guard let self else {
+            guard let self, self.currentItem === observedItem else {
                 return
             }
 
@@ -124,16 +124,12 @@ final class AVPlayerEngine: NSObject, RadioPlaybackEngine {
             }
         }
 
-        if let failedToPlayToEndObserver {
-            NotificationCenter.default.removeObserver(failedToPlayToEndObserver)
-        }
-
-        failedToPlayToEndObserver = NotificationCenter.default.addObserver(
+        let failed = NotificationCenter.default.addObserver(
             forName: .AVPlayerItemFailedToPlayToEndTime,
             object: item,
             queue: .main
-        ) { [weak self] notification in
-            guard let self else {
+        ) { [weak self, weak item] notification in
+            guard let self, let item, self.currentItem === item else {
                 return
             }
 
@@ -145,29 +141,22 @@ final class AVPlayerEngine: NSObject, RadioPlaybackEngine {
             self.publish(.failed(message))
         }
 
-        if let stalledObserver {
-            NotificationCenter.default.removeObserver(stalledObserver)
-        }
-
-        stalledObserver = NotificationCenter.default.addObserver(
+        let stalled = NotificationCenter.default.addObserver(
             forName: AVPlayerItem.playbackStalledNotification,
             object: item,
             queue: .main
-        ) { [weak self] _ in
-            self?.logger.log("item stalled")
-            self?.publish(.connecting)
+        ) { [weak self, weak item] _ in
+            guard let self, let item, self.currentItem === item else { return }
+            self.logger.log("item stalled")
+            self.publish(.connecting)
         }
 
-        if let itemErrorLogObserver {
-            NotificationCenter.default.removeObserver(itemErrorLogObserver)
-        }
-
-        itemErrorLogObserver = NotificationCenter.default.addObserver(
+        let errorLog = NotificationCenter.default.addObserver(
             forName: AVPlayerItem.newErrorLogEntryNotification,
             object: item,
             queue: .main
-        ) { [weak self] _ in
-            guard let self else {
+        ) { [weak self, weak item] _ in
+            guard let self, let item, self.currentItem === item else {
                 return
             }
 
@@ -175,6 +164,7 @@ final class AVPlayerEngine: NSObject, RadioPlaybackEngine {
                 self.logger.error("item error log code=\(last.errorStatusCode, privacy: .public) domain=\(last.errorDomain, privacy: .public) comment=\(last.errorComment ?? "", privacy: .public)")
             }
         }
+        itemObservers = [failed, stalled, errorLog]
     }
 
     private func evaluateState() {

@@ -19,7 +19,7 @@ A tiny always-on player for [NTS Radio](https://www.nts.live/). It hangs from th
 
 ## Install
 
-1. **Download.** Click the button above to get `NTS-Radio-Player.dmg`, then open it.
+1. **[Download NTS Radio Player for macOS](https://github.com/jigjigjig/nts-radio-mac-player/releases/latest/download/NTS-Radio-Player.dmg)** and open `NTS-Radio-Player.dmg`.
 2. **Drag to Applications.** Drag **NTS Radio Player** onto the **Applications** folder next to it.
 3. **Open it.** Double-click **NTS Radio Player** in your Applications folder. macOS will say it can't verify the app. That's expected: click **Done**.
 4. **Allow it, once.** Open **System Settings → Privacy & Security** and scroll down to *"NTS Radio Player" was blocked*. Click **Open Anyway**, confirm with your password or Touch ID, then click **Open Anyway** again.
